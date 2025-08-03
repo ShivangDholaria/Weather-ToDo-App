@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import type { WeatherData } from '../types';
 
-const Weather: React.FC = () => {
+const Weather = () => {
   const [weather, setWeather] = useState<WeatherData | null>(null);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -12,6 +12,7 @@ const Weather: React.FC = () => {
 
   const API_KEY: string | undefined = import.meta.env.VITE_OPENWEATHER_API_KEY;
 
+  // Request location permission and fetch weather data
   const requestLocationPermission = async () => {
     if (!navigator.geolocation) {
       setError('Geolocation is not supported by this browser.');
@@ -21,6 +22,7 @@ const Weather: React.FC = () => {
     setLoading(true);
     setError(null);
 
+    // Request user's location
     navigator.geolocation.getCurrentPosition(
       async (position) => {
         const { latitude, longitude } = position.coords;
@@ -48,6 +50,7 @@ const Weather: React.FC = () => {
     );
   };
 
+  // Fetch weather data by coordinates
   const fetchWeatherData = async (lat: number, lon: number) => {
     if (!API_KEY) {
       setError('OpenWeatherMap API key is not configured. Please add your API key to the Weather component.');
@@ -91,6 +94,7 @@ const Weather: React.FC = () => {
     }
   };
 
+  // Fetch weather data by city name
   const fetchWeatherByCity = async (cityName: string) => {
     if (!API_KEY) {
       setError('OpenWeatherMap API key is not configured. Please add your API key to the Weather component.');
@@ -138,7 +142,8 @@ const Weather: React.FC = () => {
     }
   };
 
-  const handleCitySearch = (e) => {
+
+  const handleCitySearch = (e: React.FormEvent) => {
     e.preventDefault();
     if (cityInput.trim()) {
       fetchWeatherByCity(cityInput.trim());
@@ -150,7 +155,7 @@ const Weather: React.FC = () => {
     return null;
   }
 
-  // Determine content and styling based on state
+  // Content and styling based on state
   const renderContent = () => {
     if (loading) {
       return {
